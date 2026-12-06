@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo clippy --all-targets -- -D warnings
+      - name: Package
+        run: ./build.sh
+      - name: Unit tests and wasm instantiation test
+        run: cargo test
+        env:
+          FIXEMBEDS_EXPECT_WASM: "1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixembeds-ferroplug
+          path: dist/*

@@ -1,0 +1,99 @@
+id = "fixembeds"
+name = "FixEmbeds"
+version = "1.0.0"
+author = "Dasemu"
+description = "Rewrites X/Twitter, Instagram, TikTok, Reddit, Bluesky and Pixiv links to embed-fixing mirrors before you send them."
+api_version = 1
+permissions = ["transform_outgoing", "clipboard"]
+
+[[settings]]
+key = "enabled"
+type = "bool"
+label = "Fix links"
+description = "Master switch for rewriting outgoing links."
+default = true
+
+[[settings]]
+key = "only_link"
+type = "bool"
+label = "Only when the message is just the link"
+description = "Leave messages alone unless they contain nothing but links."
+default = false
+
+[[settings]]
+key = "twitter"
+type = "bool"
+label = "X / Twitter"
+description = "x.com and twitter.com status links."
+default = true
+
+[[settings]]
+key = "twitter_service"
+type = "choice"
+label = "X / Twitter service"
+description = "Mirror used for X / Twitter links."
+default = "fxtwitter.com"
+choices = ["fxtwitter.com", "fixupx.com", "vxtwitter.com"]
+
+[[settings]]
+key = "instagram"
+type = "bool"
+label = "Instagram"
+description = "Posts, reels and IGTV links."
+default = true
+
+[[settings]]
+key = "instagram_service"
+type = "choice"
+label = "Instagram service"
+description = "Mirror used for Instagram links."
+default = "ddinstagram.com"
+choices = ["ddinstagram.com", "instagramez.com"]
+
+[[settings]]
+key = "tiktok"
+type = "bool"
+label = "TikTok"
+description = "Video and photo links."
+default = true
+
+[[settings]]
+key = "tiktok_service"
+type = "choice"
+label = "TikTok service"
+description = "Mirror used for TikTok links."
+default = "tnktok.com"
+choices = ["tnktok.com", "vxtiktok.com"]
+
+[[settings]]
+key = "reddit"
+type = "bool"
+label = "Reddit"
+description = "Post links."
+default = true
+
+[[settings]]
+key = "reddit_service"
+type = "choice"
+label = "Reddit service"
+description = "Mirror used for Reddit links."
+default = "rxddit.com"
+choices = ["rxddit.com", "vxreddit.com"]
+
+[[settings]]
+key = "bluesky"
+type = "bool"
+label = "Bluesky"
+description = "Post links (fxbsky.app)."
+default = true
+
+[[settings]]
+key = "pixiv"
+type = "bool"
+label = "Pixiv"
+description = "Artwork links (phixiv.net)."
+default = true
+
+[[actions]]
+id = "copy-fixed"
+label = "Copy fixed link"
