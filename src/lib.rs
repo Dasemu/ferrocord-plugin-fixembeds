@@ -12,6 +12,21 @@ use rewrite::Config;
 #[derive(Default)]
 pub struct FixEmbeds {
     cfg: Config,
+    spanish: bool,
+}
+
+/// Toast after a send that rewrote `n` links (English / Spanish).
+fn notice_text(n: usize, spanish: bool) -> String {
+    match (spanish, n) {
+        (false, 1) => "1 link fixed for embeds".into(),
+        (false, n) => format!("{n} links fixed for embeds"),
+        (true, 1) => "1 enlace arreglado para la vista previa".into(),
+        (true, n) => format!("{n} enlaces arreglados para la vista previa"),
+    }
+}
+
+fn tr<'a>(spanish: bool, en: &'a str, es: &'a str) -> &'a str {
+    if spanish { es } else { en }
 }
 
 impl FixEmbeds {
@@ -26,6 +41,7 @@ impl FixEmbeds {
 
 impl Plugin for FixEmbeds {
     fn load(&mut self, info: LoadInfo) {
+        self.spanish = info.locale == "es";
         for (k, v) in &info.settings {
             self.apply(k, v);
         }
@@ -35,8 +51,14 @@ impl Plugin for FixEmbeds {
         self.apply(&key, &value);
     }
 
-    fn transform(&mut self, input: TransformInput) -> Option<String> {
-        rewrite::rewrite(&input.text, &self.cfg)
+    fn transform_output(&mut self, input: TransformInput) -> TransformOutput {
+        match rewrite::rewrite_counted(&input.text, &self.cfg) {
+            Some((text, n)) => TransformOutput {
+                text: Some(text),
+                notice: self.cfg.notice.then(|| notice_text(n, self.spanish)),
+            },
+            None => TransformOutput::default(),
+        }
     }
 
     fn action(&mut self, input: ActionInput) {
@@ -45,12 +67,18 @@ impl Plugin for FixEmbeds {
         }
         let links = rewrite::fixed_links(&input.message.content, &self.cfg);
         if links.is_empty() {
-            let _ = host::toast("No link to fix in this message.");
+            let _ = host::toast(tr(
+                self.spanish,
+                "No link to fix in this message.",
+                "No hay enlaces que arreglar en este mensaje.",
+            ));
         } else if host::clipboard_write(&links.join("\n")).is_ok() {
-            let _ = host::toast(if links.len() == 1 {
-                "Fixed link copied."
-            } else {
-                "Fixed links copied."
+            let one = links.len() == 1;
+            let _ = host::toast(match (self.spanish, one) {
+                (false, true) => "Fixed link copied.",
+                (false, false) => "Fixed links copied.",
+                (true, true) => "Enlace arreglado copiado.",
+                (true, false) => "Enlaces arreglados copiados.",
             });
         }
     }
@@ -101,6 +129,47 @@ mod tests {
         assert_eq!(calls[0].0, op::TOAST);
     }
 
+    fn tin(text: &str) -> TransformInput {
+        TransformInput {
+            channel_id: 1,
+            text: text.into(),
+        }
+    }
+
+    #[test]
+    fn notice_counts_links_and_follows_locale() {
+        let mut p = FixEmbeds::default();
+        let o = p.transform_output(tin("https://x.com/a/status/1"));
+        assert_eq!(o.notice.as_deref(), Some("1 link fixed for embeds"));
+        let o = p.transform_output(tin(
+            "https://x.com/a/status/1 https://bsky.app/profile/b/post/c",
+        ));
+        assert_eq!(o.notice.as_deref(), Some("2 links fixed for embeds"));
+        p.load(LoadInfo {
+            locale: "es".into(),
+            ..Default::default()
+        });
+        let o = p.transform_output(tin("https://x.com/a/status/1"));
+        assert_eq!(
+            o.notice.as_deref(),
+            Some("1 enlace arreglado para la vista previa")
+        );
+    }
+
+    #[test]
+    fn notice_can_be_turned_off_and_absent_without_rewrite() {
+        let mut p = FixEmbeds::default();
+        p.setting_changed("notice".into(), SettingValue::Bool(false));
+        let o = p.transform_output(tin("https://x.com/a/status/1"));
+        assert!(o.text.is_some());
+        assert_eq!(o.notice, None);
+        p.setting_changed("notice".into(), SettingValue::Bool(true));
+        assert_eq!(
+            p.transform_output(tin("no links")),
+            TransformOutput::default()
+        );
+    }
+
     #[test]
     fn settings_flow_into_transform() {
         let mut p = FixEmbeds::default();
@@ -108,18 +177,15 @@ mod tests {
             "twitter_service".into(),
             SettingValue::Str("vxtwitter.com".into()),
         );
-        let out = p.transform(TransformInput {
-            channel_id: 1,
-            text: "https://twitter.com/a/status/9".into(),
-        });
-        assert_eq!(out.as_deref(), Some("https://vxtwitter.com/a/status/9"));
+        let out = p.transform_output(tin("https://twitter.com/a/status/9"));
+        assert_eq!(
+            out.text.as_deref(),
+            Some("https://vxtwitter.com/a/status/9")
+        );
         p.setting_changed("enabled".into(), SettingValue::Bool(false));
         assert_eq!(
-            p.transform(TransformInput {
-                channel_id: 1,
-                text: "https://twitter.com/a/status/9".into()
-            }),
-            None
+            p.transform_output(tin("https://twitter.com/a/status/9")),
+            TransformOutput::default()
         );
     }
 }

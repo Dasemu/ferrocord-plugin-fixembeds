@@ -1,6 +1,6 @@
 id = "fixembeds"
 name = "FixEmbeds"
-version = "1.0.0"
+version = "1.1.0"
 author = "Dasemu"
 description = "Rewrites X/Twitter, Instagram, TikTok, Reddit, Bluesky and Pixiv links to embed-fixing mirrors before you send them."
 api_version = 1
@@ -19,6 +19,13 @@ type = "bool"
 label = "Only when the message is just the link"
 description = "Leave messages alone unless they contain nothing but links."
 default = false
+
+[[settings]]
+key = "notice"
+type = "bool"
+label = "Show a notice after fixing links"
+description = "A short toast after a send that rewrote links."
+default = true
 
 [[settings]]
 key = "twitter"
@@ -97,3 +104,4 @@ default = true
 [[actions]]
 id = "copy-fixed"
 label = "Copy fixed link"
+when = ["has_links"]

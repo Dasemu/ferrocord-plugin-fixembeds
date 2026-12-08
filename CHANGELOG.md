@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Toast after a send that rewrote links ("1 link fixed for embeds"); new
+  setting "Show a notice after fixing links" turns it off.
+- "Copy fixed link" only appears on messages that contain a link
+  (`when = ["has_links"]`).
+- Toasts follow the Ferrocord UI language (English / Spanish).
+- Requires Ferrocord 0.23.0 or newer. Permissions are unchanged.
+
 ## 1.0.0
 
 - Outgoing rewrite of X/Twitter, Instagram, TikTok, Reddit, Bluesky and Pixiv

@@ -29,9 +29,9 @@ Rules:
 ## Message menu: "Copy fixed link"
 
 Right-click a message and pick **Copy fixed link** to copy the mirror version of
-every supported link in it (one per line). Handy for links you received. Menu
-items cannot be hidden per message, so on a message without a supported link
-you just get a short toast.
+every supported link in it (one per line). Handy for links you received. The item
+only appears on messages that contain a link; if none of them is supported you
+get a short toast.
 
 ## Settings
 
@@ -39,6 +39,7 @@ you just get a short toast.
 |---|---|---|
 | Fix links | on | Master switch for outgoing rewriting |
 | Only when the message is just the link | off | Rewrite only if the message consists of nothing but links |
+| Show a notice after fixing links | on | Toast such as "2 links fixed for embeds" after a send that rewrote links |
 | X / Twitter, Instagram, TikTok, Reddit, Bluesky, Pixiv | on | One switch per site |
 | X / Twitter, Instagram, TikTok, Reddit service | first listed | Which mirror to use |
 
@@ -51,6 +52,10 @@ respects the per-site switches and the chosen mirror.
 - `clipboard`: for "Copy fixed link" (only when you pick that menu item).
 
 No network access, no message reading, no storage.
+
+Messages and toasts are shown in English or Spanish, following Ferrocord's
+language. **Requires Ferrocord 0.23.0 or newer** (notice toast and menu `when`
+filters).
 
 ## Install
 
