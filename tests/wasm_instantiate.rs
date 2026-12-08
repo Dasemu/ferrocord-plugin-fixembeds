@@ -98,6 +98,8 @@ fn module_instantiates_and_transforms() {
         api_version: 1,
         plugin_id: "fixembeds".into(),
         settings,
+        locale: "es".into(),
+        ..Default::default()
     })
     .unwrap();
     assert!(call(&mut store, &inst, abi::hook::LOAD, &load).is_none());
@@ -114,6 +116,10 @@ fn module_instantiates_and_transforms() {
     assert_eq!(
         out.text.as_deref(),
         Some("hi https://fixupx.com/u/status/1?s=2")
+    );
+    assert_eq!(
+        out.notice.as_deref(),
+        Some("1 enlace arreglado para la vista previa")
     );
     let used = 20_000_000 - store.get_fuel().unwrap();
     assert!(

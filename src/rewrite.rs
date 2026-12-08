@@ -134,6 +134,8 @@ impl Site {
 pub struct Config {
     pub enabled: bool,
     pub only_link: bool,
+    /// Show a toast after a send that rewrote links.
+    pub notice: bool,
     on: [bool; 6],
     service: [usize; 6],
 }
@@ -143,6 +145,7 @@ impl Default for Config {
         Self {
             enabled: true,
             only_link: false,
+            notice: true,
             on: [true; 6],
             service: [0; 6],
         }
@@ -155,6 +158,7 @@ impl Config {
         match key {
             "enabled" => self.enabled = v,
             "only_link" => self.only_link = v,
+            "notice" => self.notice = v,
             _ => {
                 if let Some(s) = SITES.iter().find(|s| s.key() == key) {
                     self.on[s.index()] = v;
@@ -359,10 +363,17 @@ fn only_links(text: &str) -> bool {
 
 /// Rewrites outgoing `text`; `None` when nothing changes.
 pub fn rewrite(text: &str, cfg: &Config) -> Option<String> {
+    rewrite_counted(text, cfg).map(|(t, _)| t)
+}
+
+/// Like [`rewrite`], also returning how many links were rewritten.
+pub fn rewrite_counted(text: &str, cfg: &Config) -> Option<(String, usize)> {
     if !cfg.enabled || (cfg.only_link && !only_links(text)) {
         return None;
     }
-    splice(text, &scan(text, cfg))
+    let hits = scan(text, cfg);
+    let n = hits.len();
+    splice(text, &hits).map(|t| (t, n))
 }
 
 fn splice(text: &str, hits: &[Hit]) -> Option<String> {
