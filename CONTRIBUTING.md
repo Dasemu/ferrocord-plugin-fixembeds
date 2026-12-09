@@ -9,3 +9,5 @@
   and `cargo test` before opening a PR. Conventional Commits.
 - Request the minimum permissions; the manifest parser rejects unknown keys.
 - Do not add features that send messages without an explicit user action.
+- Branch from `development` as `feat/*` or `fix/*` and open the PR against `development`.
+  The version is bumped automatically (see the Git workflow section in `CLAUDE.md`), never by hand.
